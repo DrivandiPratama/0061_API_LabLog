@@ -18,6 +18,17 @@ app.get("/", (req, res) => {
 });
 
 // Menjalankan server
-app.listen(PORT, () => {
-    console.log(`Server berjalan di http://localhost:${PORT}`);
-});
+async function startServer() {
+    try {
+        await sequelize.authenticate();
+        console.log("Database Neon berhasil terhubung!");
+
+        app.listen(PORT, () => {
+            console.log(`Server berjalan di http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error("Koneksi database gagal:", error.message);
+    }
+}
+
+startServer();
