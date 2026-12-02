@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const { User, RefreshToken } = require("../models");
 
 const register = async (req, res) => {
@@ -174,5 +175,60 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { register, login };
+const refresh = async (req, res) => {
+    try {
+        const { refreshToken } = req.body;
 
+        if (!refreshToken) {
+            return res.status(401).json({
+                message: "Refresh token tidak ditemukan"
+            });
+        }
+
+        const decoded = jwt.verify(
+            refreshToken,
+            process.env.JWT_REFRESH_SECRET
+        );
+
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(refreshToken)
+            .digest("hex");
+
+        const storedToken = await RefreshToken.findOne({
+            where: {
+                id_user: decoded.id_user,
+                token_hash: tokenHash,
+                revoked_at: null
+            }
+        });
+
+        if (!storedToken || storedToken.expires_at < new Date()) {
+            return res.status(401).json({
+                message: "Refresh token tidak valid atau sudah kedaluwarsa"
+            });
+        }
+
+        const accessToken = jwt.sign(
+            {
+                id_user: decoded.id_user
+            },
+            process.env.JWT_ACCESS_SECRET,
+            {
+                expiresIn: process.env.JWT_ACCESS_EXPIRES
+            }
+        );
+
+        return res.status(200).json({
+            message: "Access token berhasil diperbarui",
+            accessToken
+        });
+
+    } catch (error) {
+        return res.status(401).json({
+            message: "Refresh token tidak valid atau sudah kedaluwarsa"
+        });
+    }
+};
+
+module.exports = { register, login, refresh };
