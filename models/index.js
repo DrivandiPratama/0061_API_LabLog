@@ -35,3 +35,13 @@ LogPraktikum.belongsTo(SesiPraktikum, {
     foreignKey: "id_sesi"
 });
 
+// Sesi Praktikum dengan Alat Bahan
+SesiPraktikum.hasMany(AlatBahan, {
+    foreignKey: "id_sesi",
+    onDelete: "CASCADE"
+});
+
+AlatBahan.belongsTo(SesiPraktikum, {
+    foreignKey: "id_sesi"
+});
+
