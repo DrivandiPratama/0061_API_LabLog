@@ -72,4 +72,89 @@ const register = async (req, res) => {
     }
 };
 
-module.exports = { register };
+
+const login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        // Validasi input
+        if (!email || !password) {
+            return res.status(400).json({
+                status: "error",
+                message: "Email dan password wajib diisi"
+            });
+        }
+
+        // Cari pengguna berdasarkan email
+        const user = await User.findOne({
+            where: { email }
+        });
+
+        if (!user) {
+            return res.status(401).json({
+                status: "error",
+                message: "Email atau password salah"
+            });
+        }
+
+        // Verifikasi password
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                status: "error",
+                message: "Email atau password salah"
+            });
+        }
+
+        // Membuat Access Token
+        const accessToken = jwt.sign(
+            {
+                id_user: user.id_user,
+                role: user.role
+            },
+            process.env.JWT_ACCESS_SECRET,
+            {
+                expiresIn: process.env.JWT_ACCESS_EXPIRES
+            }
+        );
+
+        // Membuat Refresh Token
+        const refreshToken = jwt.sign(
+            {
+                id_user: user.id_user
+            },
+            process.env.JWT_REFRESH_SECRET,
+            {
+                expiresIn: process.env.JWT_REFRESH_EXPIRES
+            }
+        );
+
+        return res.status(200).json({
+            status: "success",
+            message: "Login berhasil",
+            data: {
+                id_user: user.id_user,
+                nama: user.nama,
+                email: user.email,
+                role: user.role,
+                accessToken,
+                refreshToken
+            }
+        });
+
+    } catch (error) {
+        console.error("Login error:", error.message);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Terjadi kesalahan pada server"
+        });
+    }
+};
+
+module.exports = { register, login };
+
