@@ -15,3 +15,13 @@ MataPraktikum.belongsTo(User, {
     foreignKey: "id_user"
 });
 
+// Mata Praktikum dengan Sesi Praktikum
+MataPraktikum.hasMany(SesiPraktikum, {
+    foreignKey: "id_mata_praktikum",
+    onDelete: "CASCADE"
+});
+
+SesiPraktikum.belongsTo(MataPraktikum, {
+    foreignKey: "id_mata_praktikum"
+});
+
