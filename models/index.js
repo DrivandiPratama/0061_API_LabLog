@@ -4,6 +4,7 @@ const SesiPraktikum = require("./SesiPraktikum");
 const LogPraktikum = require("./LogPraktikum");
 const AlatBahan = require("./AlatBahan");
 const Dokumentasi = require("./Dokumentasi");
+const RefreshToken = require("./RefreshToken");
 
 // Users dengan Mata Praktikum
 User.hasMany(MataPraktikum, {
@@ -55,11 +56,21 @@ Dokumentasi.belongsTo(LogPraktikum, {
     foreignKey: "id_log"
 });
 
+User.hasMany(RefreshToken, {
+    foreignKey: "id_user",
+    onDelete: "CASCADE"
+});
+
+RefreshToken.belongsTo(User, {
+    foreignKey: "id_user"
+});
+
 module.exports = {
     User,
     MataPraktikum,
     SesiPraktikum,
     LogPraktikum,
     AlatBahan,
-    Dokumentasi
+    Dokumentasi,
+    RefreshToken
 };

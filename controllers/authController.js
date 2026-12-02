@@ -1,6 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { User } = require("../models");
+const { User, RefreshToken } = require("../models");
 
 const register = async (req, res) => {
     try {
@@ -123,6 +123,8 @@ const login = async (req, res) => {
         );
 
         // Membuat Refresh Token
+        const crypto = require("crypto");
+
         const refreshToken = jwt.sign(
             {
                 id_user: user.id_user
@@ -132,6 +134,22 @@ const login = async (req, res) => {
                 expiresIn: process.env.JWT_REFRESH_EXPIRES
             }
         );
+
+        // Hash Refresh Token sebelum disimpan
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(refreshToken)
+            .digest("hex");
+
+        // Simpan Refresh Token ke database
+        const decodedToken = jwt.decode(refreshToken);
+
+        await RefreshToken.create({
+            id_user: user.id_user,
+            token_hash: tokenHash,
+            expires_at: new Date(decodedToken.exp * 1000)
+        });
+
 
         return res.status(200).json({
             status: "success",
