@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const verifyToken = require("../middleware/authMiddleware");
 
-const { register, login, refresh } = require("../controllers/authController");
+const { register, login, refresh, logout } = require("../controllers/authController");
 
 // Route Register
 router.post("/register", register);
@@ -12,6 +12,9 @@ router.post("/login", login);
 
 // Route Refresh Token
 router.post("/refresh", refresh);
+
+// Route Logout
+router.post("/logout", logout);
 
 // Route untuk mengecek pengguna yang sedang login
 router.get("/profile", verifyToken, (req, res) => {

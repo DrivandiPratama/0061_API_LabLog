@@ -124,8 +124,6 @@ const login = async (req, res) => {
         );
 
         // Membuat Refresh Token
-        const crypto = require("crypto");
-
         const refreshToken = jwt.sign(
             {
                 id_user: user.id_user
@@ -231,4 +229,49 @@ const refresh = async (req, res) => {
     }
 };
 
-module.exports = { register, login, refresh };
+const logout = async (req, res) => {
+    try {
+        const { refreshToken } = req.body;
+
+        if (!refreshToken) {
+            return res.status(400).json({
+                message: "Refresh token tidak ditemukan"
+            });
+        }
+
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(refreshToken)
+            .digest("hex");
+
+        const storedToken = await RefreshToken.findOne({
+            where: {
+                token_hash: tokenHash,
+                revoked_at: null
+            }
+        });
+
+        if (!storedToken) {
+            return res.status(404).json({
+                message: "Refresh token tidak ditemukan"
+            });
+        }
+
+        await storedToken.update({
+            revoked_at: new Date()
+        });
+
+        return res.status(200).json({
+            message: "Logout berhasil"
+        });
+
+        } catch (error) {
+        console.error("Logout error:", error);
+
+        return res.status(500).json({
+            message: "Terjadi kesalahan saat logout"
+        });
+    }
+};
+
+module.exports = { register, login, refresh, logout };
