@@ -54,3 +54,12 @@ LogPraktikum.hasMany(Dokumentasi, {
 Dokumentasi.belongsTo(LogPraktikum, {
     foreignKey: "id_log"
 });
+
+module.exports = {
+    User,
+    MataPraktikum,
+    SesiPraktikum,
+    LogPraktikum,
+    AlatBahan,
+    Dokumentasi
+};
