@@ -7,6 +7,7 @@ const authRoutes = require("./routes/authRoutes");
 const mataPraktikumRoutes = require("./routes/mataPraktikumRoutes");
 const sesiPraktikumRoutes = require("./routes/sesiPraktikumRoutes");
 const logPraktikumRoutes = require("./routes/logPraktikumRoutes");
+const alatBahanRoutes = require("./routes/alatBahanRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -18,6 +19,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/mata-praktikum", mataPraktikumRoutes);
 app.use("/api/sesi-praktikum", sesiPraktikumRoutes);
 app.use("/api/log-praktikum", logPraktikumRoutes);
+app.use("/api/alat-bahan", alatBahanRoutes);
 
 // Route pengecekan server
 app.get("/", (req, res) => {
