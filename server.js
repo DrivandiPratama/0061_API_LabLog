@@ -5,6 +5,7 @@ const sequelize = require("./config/database");
 const models = require("./models");
 const authRoutes = require("./routes/authRoutes");
 const mataPraktikumRoutes = require("./routes/mataPraktikumRoutes");
+const sesiPraktikumRoutes = require("./routes/sesiPraktikumRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,6 +15,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/mata-praktikum", mataPraktikumRoutes);
+app.use("/api/sesi-praktikum", sesiPraktikumRoutes);
 
 // Route pengecekan server
 app.get("/", (req, res) => {
