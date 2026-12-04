@@ -274,4 +274,80 @@ const logout = async (req, res) => {
     }
 };
 
-module.exports = { register, login, refresh, logout };
+// GET PROFILE
+const getProfile = async (req, res) => {
+    try {
+        const user = await User.findByPk(req.user.id_user, {
+            attributes: ["id_user", "nama", "email", "role"]
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                status: "error",
+                message: "Pengguna tidak ditemukan"
+            });
+        }
+
+        return res.status(200).json({
+            status: "success",
+            message: "Profil berhasil ditampilkan",
+            data: user
+        });
+
+    } catch (error) {
+        console.error("Get profile error:", error);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Gagal menampilkan profil"
+        });
+    }
+};
+
+// UPDATE PROFILE
+const updateProfile = async (req, res) => {
+    try {
+        const { nama } = req.body;
+
+        if (!nama || !nama.trim()) {
+            return res.status(400).json({
+                status: "error",
+                message: "Nama wajib diisi"
+            });
+        }
+
+        const user = await User.findByPk(req.user.id_user);
+
+        if (!user) {
+            return res.status(404).json({
+                status: "error",
+                message: "Pengguna tidak ditemukan"
+            });
+        }
+
+        await user.update({
+            nama: nama.trim()
+        });
+
+        return res.status(200).json({
+            status: "success",
+            message: "Profil berhasil diperbarui",
+            data: {
+                id_user: user.id_user,
+                nama: user.nama,
+                email: user.email,
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        console.error("Update profile error:", error);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Gagal memperbarui profil"
+        });
+    }
+};
+
+module.exports = { register, login, refresh, logout, getProfile, updateProfile };

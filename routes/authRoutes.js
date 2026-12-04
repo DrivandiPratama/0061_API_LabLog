@@ -2,30 +2,31 @@ const express = require("express");
 const router = express.Router();
 const verifyToken = require("../middleware/authMiddleware");
 
-const { register, login, refresh, logout } = require("../controllers/authController");
+const {
+    register,
+    login,
+    refresh,
+    logout,
+    getProfile,
+    updateProfile
+} = require("../controllers/authController");
 
-// Route Register
+// Register
 router.post("/register", register);
 
-// Route Login
+// Login
 router.post("/login", login);
 
-// Route Refresh Token
+// Refresh Token
 router.post("/refresh", refresh);
 
-// Route Logout
+// Logout
 router.post("/logout", logout);
 
-// Route untuk mengecek pengguna yang sedang login
-router.get("/profile", verifyToken, (req, res) => {
-    res.status(200).json({
-        status: "success",
-        message: "Token valid, pengguna berhasil diverifikasi",
-        data: {
-            id_user: req.user.id_user,
-            role: req.user.role
-        }
-    });
-});
+// Get Profile
+router.get("/profile", verifyToken, getProfile);
+
+// Update Profile
+router.put("/profile", verifyToken, updateProfile);
 
 module.exports = router;
