@@ -1,3 +1,5 @@
+const { Op } = require("sequelize");
+
 const {
   Dokumentasi,
   LogPraktikum,
@@ -157,6 +159,54 @@ const updateDokumentasi = async (req, res) => {
   }
 };
 
+// SEARCH BERDASARKAN JUDUL
+const searchDokumentasi = async (req, res) => {
+  try {
+    const { judul } = req.query;
+
+    if (!judul || !judul.trim()) {
+      return res.status(400).json({
+        status: "error",
+        message: "Judul pencarian wajib diisi"
+      });
+    }
+
+    const hasilPencarian = await Dokumentasi.findAll({
+      where: {
+        judul: {
+          [Op.iLike]: `%${judul.trim()}%`
+        }
+      }
+    });
+
+    // Filter agar hanya dokumentasi milik pengguna yang login
+    const hasilMilikUser = await Promise.all(
+      hasilPencarian.map(async (item) => {
+        const valid = await cekKepemilikanLog(
+          item.id_log,
+          req.user.id_user
+        );
+
+        return valid ? item : null;
+      })
+    );
+
+    const dokumentasi = hasilMilikUser.filter(Boolean);
+
+    return res.status(200).json({
+      status: "success",
+      message: "Hasil pencarian dokumentasi berhasil ditampilkan",
+      data: dokumentasi
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: "error",
+      message: "Gagal mencari dokumentasi"
+    });
+  }
+};
+
 // DELETE
 const deleteDokumentasi = async (req, res) => {
   try {
@@ -201,6 +251,7 @@ const deleteDokumentasi = async (req, res) => {
 module.exports = {
   createDokumentasi,
   getDokumentasi,
+  searchDokumentasi,
   updateDokumentasi,
   deleteDokumentasi
 };
